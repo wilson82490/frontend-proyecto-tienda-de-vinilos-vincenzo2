@@ -12,6 +12,7 @@ import AdminVinilosPage from "../pages/admin/AdminVinilosPage";
 import RegisterPage from "../pages/RegisterPage";
 import LoginPage from "../pages/LoginPage";
 import CartPage from "../pages/CartPage";
+import ContactPage from "../pages/ContactPage";
 
 import adminLoader from "../loaders/adminLoader";
 
@@ -36,6 +37,10 @@ export const router = createBrowserRouter([
       {
         path: "carrito",
         element: <CartPage />,
+      },
+      {
+        path: "contacto",
+        element: <ContactPage />,
       },
       // {
       //   path: "*",

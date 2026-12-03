@@ -112,10 +112,15 @@ npm run lint
 | `/vinilos` | VinilosPage | Catálogo con paginación, búsqueda, orden y filtro por género |
 | `/vinilos/:id` | ViniloDetailPage | Detalle del vinilo con precio y botón de carrito |
 | `/carrito` | CartPage | Carrito de compras con cantidades y total |
+| `/contacto` | ContactPage | Mapa y formulario que abre la aplicación de correo del visitante |
 | `/auth/register` | RegisterPage | Registro de usuario |
 | `/auth/login` | LoginPage | Inicio de sesión |
 | `/admin` | DashboardPage | Panel admin (requiere rol admin) |
 | `/admin/vinilos` | AdminVinilosPage | CRUD de vinilos (requiere rol admin) |
+
+El formulario de contacto prepara un correo para `contacto@mezacalrecords.com`.
+El visitante debe tener una aplicación de correo configurada y enviar el mensaje
+desde ella; el sitio no lo envía automáticamente. El mapa es de Google Maps.
 
 ---
 

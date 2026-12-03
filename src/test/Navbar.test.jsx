@@ -5,9 +5,9 @@ import Navbar from '../components/Navbar';
 import { AuthContext } from "../context/AuthContext.jsx";
 import { CartProvider } from "../context/CartProvider.jsx";
 
-const renderNavbar = (authValue) => {
+const renderNavbar = (authValue, initialEntries = ["/"]) => {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={initialEntries}>
       <AuthContext.Provider value={authValue}>
         <CartProvider>
           <Navbar />
@@ -48,5 +48,18 @@ it("espero que muestre el enlace al carrito", () => {
   renderNavbar({ user: null, logout: () => {} });
 
   expect(screen.getByRole("link", { name: /carrito/i })).toHaveAttribute("href", "/carrito");
+});
+
+it("marca el enlace de la página actual", () => {
+  renderNavbar({ user: null, logout: () => {} }, ["/carrito"]);
+
+  expect(screen.getByRole("link", { name: /carrito/i })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("link", { name: /inicio/i })).not.toHaveAttribute("aria-current");
+});
+
+it("marca el enlace de login en su ruta", () => {
+  renderNavbar({ user: null, logout: () => {} }, ["/auth/login"]);
+
+  expect(screen.getByRole("link", { name: /login/i })).toHaveAttribute("aria-current", "page");
 });
 })
