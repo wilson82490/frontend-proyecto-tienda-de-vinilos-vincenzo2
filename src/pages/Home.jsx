@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import ViniloCarousel from "../components/ViniloCarousel";
 import { useState, useEffect } from "react";
 import { getVinilos, getVinilosFeatured } from "../services/viniloService";
+import logo from "../assets/logoEncabezadero.png";
 
 function Home() {
   const [featuredVinilos, setFeaturedVinilos] = useState([]);
@@ -62,16 +63,15 @@ function Home() {
         <div className="container">
           <div className="hero-logo-wrap">
             <img
-              src="/images/logoEncabezadero.png"
+              src={logo}
               alt="Logo Catálogo de Vinilos"
               className="hero-logo"
             />
           </div>
-          <span className="hero-label">Proyecto final</span>
+          <span className="hero-label">Música en vinilo</span>
           <h1>Catálogo de Vinilos</h1>
           <p>
-            Explora vinilos, consulta sus detalles y administra el contenido
-            desde un panel privado.
+            Descubre discos, explora nuestro catálogo y encuentra tu próximo vinilo.
           </p>
 
           <Link className="button" to="/vinilos">

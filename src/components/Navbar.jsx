@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import CartIcon from "./CartIcon";
 
@@ -13,19 +13,19 @@ function Navbar() {
 
   return (
     <nav className="header-item">
-      <Link to="/">Inicio</Link>
-      <Link to="/vinilos">Vinilos</Link>
+      <NavLink className="nav-home" to="/" end>Inicio</NavLink>
+      <NavLink to="/vinilos">Vinilos</NavLink>
       <CartIcon />
 
-      {user && user.admin && <Link to="/admin">Admin</Link>}
+      {user && user.admin && <NavLink to="/admin">Admin</NavLink>}
       {user && (
         <button type="button" onClick={handleLogout} aria-label="Cerrar sesión">
           Logout
         </button>
       )}
 
-      {!user && <Link to="/auth/register">Registro</Link>}
-      {!user && <Link to="/auth/login/">Login</Link>}
+      {!user && <NavLink to="/auth/register">Registro</NavLink>}
+      {!user && <NavLink to="/auth/login">Login</NavLink>}
     </nav>
   );
 }

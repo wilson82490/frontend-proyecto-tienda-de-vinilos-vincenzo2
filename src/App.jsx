@@ -1,7 +1,7 @@
 import { RouterProvider } from "react-router-dom";
 import { router } from "./routes/router";
-import { AuthProvider } from "./context/AuthContext.jsx";
-import { CartProvider } from "./context/CartContext.jsx";
+import { AuthProvider } from "./context/AuthProvider.jsx";
+import { CartProvider } from "./context/CartProvider.jsx";
 
 function App() {
   return (

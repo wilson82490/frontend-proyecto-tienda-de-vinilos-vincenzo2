@@ -1,9 +1,8 @@
 import Navbar from "./Navbar";
-import logo from "../assets/favicon.svg";
+import { Link, NavLink } from "react-router-dom";
 import SearchBox from "./SearchBox";
 import { useState, useEffect } from "react";
 import { getVinilos } from "../services/viniloService";
-// import { vinilos } from "../data/vinilos";
 
 function Header() {
   const [vinilos, setVinilos] = useState([]);
@@ -23,11 +22,13 @@ function Header() {
   return (
     <header className="site-header">
       <div className="header-content container">
-        <div className="header-item">
-          <img src={logo} alt="Logo de la tienda de vinilos" className="logo" title="Tienda de Vinilos" />
-        </div>
+        <Link className="brand" to="/" aria-label="Mezcal Records - Inicio">
+          <img src="/record.svg" alt="" className="logo" />
+          <span>Mezcal <strong>Records</strong></span>
+        </Link>
         <Navbar />
         <SearchBox vinilos={vinilos} />
+        <NavLink className="header-contact" to="/contacto">Contacto</NavLink>
       </div>
     </header>
   );

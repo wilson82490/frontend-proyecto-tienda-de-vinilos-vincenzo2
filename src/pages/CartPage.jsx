@@ -1,9 +1,18 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../hooks/useCart";
 import { formatPrice } from "../utils/formatPrice";
 
 function CartPage() {
   const { items, updateQuantity, removeItem, clearCart, totalPrice } = useCart();
+  const [checkoutMessage, setCheckoutMessage] = useState("");
+
+  const handleCheckoutSubmit = (event) => {
+    event.preventDefault();
+    setCheckoutMessage(
+      "El pago todavía no se ha procesado. Conecta una pasarela segura para finalizar la compra.",
+    );
+  };
 
   if (items.length === 0) {
     return (
@@ -78,8 +87,154 @@ function CartPage() {
             ))}
           </ul>
 
-          <div className="cart-total">
-            <p>Total: {formatPrice(totalPrice)}</p>
+          <div className="checkout-layout">
+            <form
+              className="checkout-form-panel"
+              aria-label="Formulario de pago"
+              onSubmit={handleCheckoutSubmit}
+            >
+              <h3>Datos de envío</h3>
+
+              <div className="checkout-fields">
+                <div className="form-group checkout-field--full">
+                  <label htmlFor="checkout-name">Nombre y apellidos</label>
+                  <input
+                    id="checkout-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="checkout-email">Correo electrónico</label>
+                  <input
+                    id="checkout-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="checkout-postal-code">Código postal</label>
+                  <input
+                    id="checkout-postal-code"
+                    name="postalCode"
+                    type="text"
+                    autoComplete="postal-code"
+                    required
+                  />
+                </div>
+
+                <div className="form-group checkout-field--full">
+                  <label htmlFor="checkout-address">Dirección de envío</label>
+                  <input
+                    id="checkout-address"
+                    name="address"
+                    type="text"
+                    autoComplete="street-address"
+                    required
+                  />
+                </div>
+              </div>
+
+              <fieldset className="checkout-payment">
+                <legend>Forma de pago</legend>
+                <label className="checkout-payment-option">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="card"
+                    defaultChecked
+                  />
+                  Tarjeta de crédito o débito
+                </label>
+
+                <div className="checkout-fields">
+                  <div className="form-group checkout-field--full">
+                    <label htmlFor="checkout-cardholder">Titular de la tarjeta</label>
+                    <input
+                      id="checkout-cardholder"
+                      name="cardholder"
+                      type="text"
+                      autoComplete="cc-name"
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group checkout-field--full">
+                    <label htmlFor="checkout-card-number">Número de tarjeta</label>
+                    <input
+                      id="checkout-card-number"
+                      name="cardNumber"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="cc-number"
+                      placeholder="1234 5678 9012 3456"
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="checkout-card-expiry">Fecha de caducidad</label>
+                    <input
+                      id="checkout-card-expiry"
+                      name="cardExpiry"
+                      type="month"
+                      autoComplete="cc-exp"
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="checkout-card-cvc">Código de seguridad</label>
+                    <input
+                      id="checkout-card-cvc"
+                      name="cardCvc"
+                      type="password"
+                      inputMode="numeric"
+                      autoComplete="cc-csc"
+                      maxLength={4}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <p className="checkout-note">
+                  Formulario de demostración: no introduzcas datos reales. La
+                  información de pago no se envía ni se almacena.
+                </p>
+              </fieldset>
+
+              <button className="button checkout-submit" type="submit">
+                Finalizar compra
+              </button>
+              {checkoutMessage && (
+                <p className="checkout-message" role="status">
+                  {checkoutMessage}
+                </p>
+              )}
+            </form>
+
+            <aside className="checkout-summary" aria-labelledby="checkout-summary-title">
+              <h3 id="checkout-summary-title">Resumen del pedido</h3>
+              <ul className="checkout-items">
+                {items.map((item) => (
+                  <li key={item._id}>
+                    <span>
+                      {item.title} <small>× {item.quantity}</small>
+                    </span>
+                    <span>{formatPrice(item.price * item.quantity)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="cart-total">
+                <p>Total: {formatPrice(totalPrice)}</p>
+              </div>
+            </aside>
           </div>
 
           <div className="cart-footer-actions">
