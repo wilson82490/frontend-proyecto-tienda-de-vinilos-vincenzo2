@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -38,27 +38,51 @@ const renderCartPage = () =>
   );
 
 describe("CartPage checkout", () => {
-  it("muestra los campos de pago y el resumen del pedido", () => {
+  it("explica la simulación sin solicitar datos de tarjeta", () => {
     renderCartPage();
 
+    expect(screen.getByText(/Compra de demostración/)).toBeInTheDocument();
     expect(screen.getByLabelText("Dirección de envío")).toBeRequired();
-    expect(screen.getByLabelText("Número de tarjeta")).toBeRequired();
-    expect(screen.getByLabelText("Fecha de caducidad")).toBeRequired();
-    expect(screen.getByLabelText("Código de seguridad")).toBeRequired();
+    expect(screen.queryByLabelText("Número de tarjeta")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Código de seguridad")).not.toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Disco de prueba" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Finalizar compra" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Simular compra" })).toBeInTheDocument();
   });
 
-  it("avisa que el pago no se procesa y conserva el carrito", () => {
+  it("muestra el resumen de la simulación y permite volver sin vaciar el carrito", () => {
     renderCartPage();
 
-    fireEvent.submit(screen.getByRole("form", { name: "Formulario de pago" }));
+    fireEvent.change(screen.getByLabelText("Nombre y apellidos"), { target: { value: "Cliente de ejemplo" } });
+    fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "ejemplo@example.com" } });
+    fireEvent.change(screen.getByLabelText("Código postal"), { target: { value: "08000" } });
+    fireEvent.change(screen.getByLabelText("Dirección de envío"), { target: { value: "Calle de ejemplo, 1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Simular compra" }));
 
     expect(screen.getByRole("status")).toHaveTextContent(
-      "El pago todavía no se ha procesado",
+      "No se ha realizado ningún pago, pedido ni envío",
     );
+    const summary = screen.getByRole("complementary", { name: "Resumen de la simulación" });
+    expect(within(summary).getByText(/Disco de prueba/)).toHaveTextContent("× 2");
+    expect(within(summary).getByText(/Total:/)).toHaveTextContent("40,00");
+    expect(clearCart).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Volver al carrito" }));
+    expect(screen.getByRole("heading", { name: "Disco de prueba" })).toBeInTheDocument();
+    expect(clearCart).not.toHaveBeenCalled();
+  });
+
+  it("no completa la simulación con campos que solo contienen espacios", () => {
+    renderCartPage();
+    fireEvent.change(screen.getByLabelText("Nombre y apellidos"), { target: { value: "   " } });
+    fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "ejemplo@example.com" } });
+    fireEvent.change(screen.getByLabelText("Código postal"), { target: { value: "08000" } });
+    fireEvent.change(screen.getByLabelText("Dirección de envío"), { target: { value: "Calle de ejemplo, 1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Simular compra" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Completa todos los campos");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(clearCart).not.toHaveBeenCalled();
   });
 });

@@ -143,6 +143,7 @@ desde ella; el sitio no lo envía automáticamente. El mapa es de Google Maps.
 - Hook `useCart` para acceder al contexto
 - Componentes: `AddToCartButton`, `CartIcon`, `CartPage`
 - Operaciones: agregar, incrementar/decrementar cantidad, eliminar ítem, vaciar carrito, calcular total
+- La compra es una simulación con datos de ejemplo: no solicita tarjeta, no envía datos ni genera pagos, pedidos o envíos. El carrito se conserva.
 
 ### Autenticación
 
