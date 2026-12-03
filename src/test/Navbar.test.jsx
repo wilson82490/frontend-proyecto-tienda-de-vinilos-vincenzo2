@@ -3,7 +3,7 @@ import {render, screen} from "@testing-library/react";
 import {MemoryRouter} from "react-router-dom";
 import Navbar from '../components/Navbar';
 import { AuthContext } from "../context/AuthContext.jsx";
-import { CartProvider } from "../context/CartContext.jsx";
+import { CartProvider } from "../context/CartProvider.jsx";
 
 const renderNavbar = (authValue) => {
   render(

@@ -4,7 +4,7 @@ import {render, screen} from "@testing-library/react";
 import {MemoryRouter} from "react-router-dom";
 import ViniloCard from '../components/ViniloCard';
 import { formatPrice } from "../utils/formatPrice";
-import { CartProvider } from "../context/CartContext.jsx";
+import { CartProvider } from "../context/CartProvider.jsx";
 
 
 const vinilo = {

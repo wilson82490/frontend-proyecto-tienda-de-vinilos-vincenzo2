@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import ViniloCarousel from "../components/ViniloCarousel";
 import { useState, useEffect } from "react";
 import { getVinilos, getVinilosFeatured } from "../services/viniloService";
+import logo from "../assets/logoEncabezadero.png";
 
 function Home() {
   const [featuredVinilos, setFeaturedVinilos] = useState([]);
@@ -62,7 +63,7 @@ function Home() {
         <div className="container">
           <div className="hero-logo-wrap">
             <img
-              src="/images/logoEncabezadero.png"
+              src={logo}
               alt="Logo Catálogo de Vinilos"
               className="hero-logo"
             />
