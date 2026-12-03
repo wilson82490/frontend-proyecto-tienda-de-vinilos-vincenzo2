@@ -3,16 +3,70 @@ import { Link } from "react-router-dom";
 import { useCart } from "../hooks/useCart";
 import { formatPrice } from "../utils/formatPrice";
 
+function OrderSummary({ items, totalPrice }) {
+  return (
+    <aside className="checkout-summary" aria-labelledby="checkout-summary-title">
+      <h3 id="checkout-summary-title">Resumen de la simulación</h3>
+      <ul className="checkout-items">
+        {items.map((item) => (
+          <li key={item._id}>
+            <span>
+              {item.title} <small>× {item.quantity}</small>
+            </span>
+            <span>{formatPrice(item.price * item.quantity)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="cart-total">
+        <p>Total: {formatPrice(totalPrice)}</p>
+      </div>
+    </aside>
+  );
+}
+
 function CartPage() {
   const { items, updateQuantity, removeItem, clearCart, totalPrice } = useCart();
-  const [checkoutMessage, setCheckoutMessage] = useState("");
+  const [confirmation, setConfirmation] = useState(null);
+  const [checkoutError, setCheckoutError] = useState("");
 
   const handleCheckoutSubmit = (event) => {
     event.preventDefault();
-    setCheckoutMessage(
-      "El pago todavía no se ha procesado. Conecta una pasarela segura para finalizar la compra.",
-    );
+    const formData = new FormData(event.currentTarget);
+    if (["name", "email", "postalCode", "address"].some((field) => !formData.get(field).trim())) {
+      setCheckoutError("Completa todos los campos con datos de ejemplo.");
+      return;
+    }
+
+    setCheckoutError("");
+    setConfirmation({
+      items: items.map((item) => ({ ...item })),
+      totalPrice,
+    });
   };
+
+  if (confirmation) {
+    return (
+      <main>
+        <section className="catalog-section">
+          <div className="container checkout-confirmation">
+            <div className="checkout-confirmation-heading" role="status">
+              <span className="checkout-confirmation-icon" aria-hidden="true">✓</span>
+              <span className="contact-eyebrow">Demostración completada</span>
+              <h1>Simulación finalizada</h1>
+              <p>No se ha realizado ningún pago, pedido ni envío. Tu carrito se conserva.</p>
+            </div>
+            <OrderSummary items={confirmation.items} totalPrice={confirmation.totalPrice} />
+            <div className="cart-footer-actions">
+              <button type="button" className="button checkout-return" onClick={() => setConfirmation(null)}>
+                Volver al carrito
+              </button>
+              <Link className="button" to="/vinilos">Explorar vinilos</Link>
+            </div>
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -41,6 +95,10 @@ function CartPage() {
             <h2>Carrito</h2>
             <p>{items.length} {items.length === 1 ? "artículo" : "artículos"}</p>
           </div>
+
+          <p className="checkout-demo-notice">
+            <strong>Compra de demostración.</strong> Usa datos de ejemplo: no se realizará ningún pago, pedido ni envío.
+          </p>
 
           <ul className="cart-list">
             {items.map((item) => (
@@ -90,10 +148,14 @@ function CartPage() {
           <div className="checkout-layout">
             <form
               className="checkout-form-panel"
-              aria-label="Formulario de pago"
+              aria-label="Simulación de compra"
               onSubmit={handleCheckoutSubmit}
+              autoComplete="off"
             >
-              <h3>Datos de envío</h3>
+              <div>
+                <h3>Datos de envío de ejemplo</h3>
+                <p className="checkout-note">No introduzcas datos personales reales. Estos campos no se envían ni se guardan.</p>
+              </div>
 
               <div className="checkout-fields">
                 <div className="form-group checkout-field--full">
@@ -102,7 +164,7 @@ function CartPage() {
                     id="checkout-name"
                     name="name"
                     type="text"
-                    autoComplete="name"
+                    placeholder="Nombre de ejemplo"
                     required
                   />
                 </div>
@@ -113,7 +175,7 @@ function CartPage() {
                     id="checkout-email"
                     name="email"
                     type="email"
-                    autoComplete="email"
+                    placeholder="ejemplo@example.com"
                     required
                   />
                 </div>
@@ -124,7 +186,7 @@ function CartPage() {
                     id="checkout-postal-code"
                     name="postalCode"
                     type="text"
-                    autoComplete="postal-code"
+                    placeholder="08000"
                     required
                   />
                 </div>
@@ -135,7 +197,7 @@ function CartPage() {
                     id="checkout-address"
                     name="address"
                     type="text"
-                    autoComplete="street-address"
+                    placeholder="Calle de ejemplo, 1"
                     required
                   />
                 </div>
@@ -143,98 +205,19 @@ function CartPage() {
 
               <fieldset className="checkout-payment">
                 <legend>Forma de pago</legend>
-                <label className="checkout-payment-option">
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    value="card"
-                    defaultChecked
-                  />
-                  Tarjeta de crédito o débito
-                </label>
-
-                <div className="checkout-fields">
-                  <div className="form-group checkout-field--full">
-                    <label htmlFor="checkout-cardholder">Titular de la tarjeta</label>
-                    <input
-                      id="checkout-cardholder"
-                      name="cardholder"
-                      type="text"
-                      autoComplete="cc-name"
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group checkout-field--full">
-                    <label htmlFor="checkout-card-number">Número de tarjeta</label>
-                    <input
-                      id="checkout-card-number"
-                      name="cardNumber"
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="cc-number"
-                      placeholder="1234 5678 9012 3456"
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="checkout-card-expiry">Fecha de caducidad</label>
-                    <input
-                      id="checkout-card-expiry"
-                      name="cardExpiry"
-                      type="month"
-                      autoComplete="cc-exp"
-                      required
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="checkout-card-cvc">Código de seguridad</label>
-                    <input
-                      id="checkout-card-cvc"
-                      name="cardCvc"
-                      type="password"
-                      inputMode="numeric"
-                      autoComplete="cc-csc"
-                      maxLength={4}
-                      required
-                    />
-                  </div>
-                </div>
-
+                <p className="checkout-payment-option">Pago simulado</p>
                 <p className="checkout-note">
-                  Formulario de demostración: no introduzcas datos reales. La
-                  información de pago no se envía ni se almacena.
+                  No se necesitan datos de tarjeta y no se efectuará ningún cargo.
                 </p>
               </fieldset>
 
+              {checkoutError && <p className="auth-error" role="alert">{checkoutError}</p>}
               <button className="button checkout-submit" type="submit">
-                Finalizar compra
+                Simular compra
               </button>
-              {checkoutMessage && (
-                <p className="checkout-message" role="status">
-                  {checkoutMessage}
-                </p>
-              )}
             </form>
 
-            <aside className="checkout-summary" aria-labelledby="checkout-summary-title">
-              <h3 id="checkout-summary-title">Resumen del pedido</h3>
-              <ul className="checkout-items">
-                {items.map((item) => (
-                  <li key={item._id}>
-                    <span>
-                      {item.title} <small>× {item.quantity}</small>
-                    </span>
-                    <span>{formatPrice(item.price * item.quantity)}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="cart-total">
-                <p>Total: {formatPrice(totalPrice)}</p>
-              </div>
-            </aside>
+            <OrderSummary items={items} totalPrice={totalPrice} />
           </div>
 
           <div className="cart-footer-actions">
