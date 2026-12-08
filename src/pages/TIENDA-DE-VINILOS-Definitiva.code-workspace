@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "../../../backend-proyecto-tienda-de-vinilos-vincenzo2"
+		},
+		{
+			"path": "../.."
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "frontend-proyecto-tienda-de-vinilos-vincenzo2"
+	}
+}
